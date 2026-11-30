@@ -5,7 +5,64 @@
  */
 
 import { definePluginSettings } from "@api/Settings";
+import { ExpandableSection } from "@components/ExpandableCard";
+import { Switch } from "@components/Switch";
+import { Text } from "@components/Text";
+import { classNameFactory } from "@utils/css";
+import { getGuildAcronym } from "@utils/discord";
 import { makeRange, OptionType } from "@utils/types";
+import { GuildStore, IconUtils, SortedGuildStore, useStateFromStores } from "@webpack/common";
+
+const cl = classNameFactory("mt-");
+
+function ServerList() {
+    const { ignoredGuilds } = settings.use(["ignoredGuilds"]);
+    const ignored = parseList(ignoredGuilds);
+    const guildIds = useStateFromStores([SortedGuildStore], () => SortedGuildStore.getFlattenedGuildIds());
+    const guilds = guildIds.map(id => GuildStore.getGuild(id)).filter(guild => guild !== undefined);
+
+    function setTranslated(guildId: string, translated: boolean) {
+        const next = new Set(ignored);
+        if (translated) next.delete(guildId);
+        else next.add(guildId);
+        settings.store.ignoredGuilds = [...next].join(", ");
+    }
+
+    return (
+        <div className={cl("servers")}>
+            {guilds.map(guild => (
+                <div key={guild.id} className={cl("server")}>
+                    {guild.icon
+                        ? <img
+                            alt=""
+                            className={cl("server-icon")}
+                            src={IconUtils.getGuildIconURL({ id: guild.id, icon: guild.icon, canAnimate: false, size: 64 })}
+                        />
+                        : <div className={cl("server-icon", "server-acronym")}>{getGuildAcronym(guild)}</div>
+                    }
+                    <Text size="md" weight="medium" className={cl("server-name")}>{guild.name}</Text>
+                    <Switch checked={!ignored.has(guild.id)} onChange={translated => setTranslated(guild.id, translated)} />
+                </div>
+            ))}
+        </div>
+    );
+}
+
+function ServerSettings() {
+    const { ignoredGuilds } = settings.use(["ignoredGuilds"]);
+    const excluded = parseList(ignoredGuilds).size;
+
+    return (
+        <ExpandableSection renderContent={ServerList}>
+            <div className={cl("servers-header")}>
+                <Text size="md" weight="semibold">Servers</Text>
+                <Text size="sm" color="text-muted">
+                    {excluded ? `${excluded} not translated` : "Translated in all servers"}
+                </Text>
+            </div>
+        </ExpandableSection>
+    );
+}
 
 export const settings = definePluginSettings({
     targetLanguage: {
@@ -40,9 +97,9 @@ export const settings = definePluginSettings({
         default: false,
     },
     ignoredGuilds: {
-        type: OptionType.STRING,
-        description: "Comma-separated list of server IDs to not translate in.",
+        type: OptionType.COMPONENT,
         default: "",
+        component: ServerSettings,
     },
     ignoredChannels: {
         type: OptionType.STRING,
