@@ -22,3 +22,47 @@
     margin-top: 0.15em;
     opacity: 0.75;
 }
+
+.mt-servers-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15em;
+}
+
+.mt-servers {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+}
+
+.mt-server {
+    display: flex;
+    align-items: center;
+    gap: 0.75em;
+}
+
+.mt-server-icon {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.mt-server-acronym {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--background-mod-normal);
+    color: var(--text-default);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.mt-server-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
